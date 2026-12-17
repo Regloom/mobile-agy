@@ -1,6 +1,7 @@
 import { InlineKeyboard } from 'grammy';
 import { BotServices } from './types';
-import { buildChatsUI, buildProjectsUI } from './keyboards';
+import { buildChatsUI, buildProjectsUI, buildModelKeyboard } from './keyboards';
+import { DEFAULT_MODEL_ID } from '../services/modelService';
 import { registerQuestionCallbacks } from './questionHandler';
 import { ConversationSummary } from '../services/conversationService';
 import { taskManager } from '../services/taskManager';
@@ -24,6 +25,28 @@ export function registerBotCallbacks(services: BotServices): void {
             `✅ <b>Active model updated!</b>\n\nTopic model: <code>${escapeHtml(selectedModel)}</code>\nSubsequent prompts will use this model.`,
             { parse_mode: 'HTML' }
         );
+    });
+
+    // Handle model list refresh callback
+    bot.callbackQuery('refresh_models', async (ctx) => {
+        const channelKey = services.getChannelKey(ctx);
+        const currentModel = db.getModel(channelKey) || config.defaultModel || DEFAULT_MODEL_ID;
+        const { models, source } = await services.modelService.getModels(true);
+        const keyboard = buildModelKeyboard(currentModel, models);
+        const statusLabel = source === 'cli'
+            ? `Refreshed (${models.length} models)`
+            : 'Could not reach agy CLI, showing cached/fallback list';
+
+        await ctx.answerCallbackQuery({ text: statusLabel });
+        try {
+            const sourceNote = source === 'fallback' ? ' <i>(fallback list)</i>' : '';
+            await ctx.editMessageText(
+                `🤖 <b>Model Selection</b>${sourceNote}\n\n` +
+                `Current model for this topic:\n<code>${escapeHtml(currentModel)}</code>\n\n` +
+                `Choose a model below or type <code>/model &lt;name&gt;</code>:`,
+                { parse_mode: 'HTML', reply_markup: keyboard }
+            );
+        } catch {}
     });
 
     // Clear queue callback

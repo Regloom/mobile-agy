@@ -5,6 +5,7 @@ import { WorkspaceService } from '../services/workspaceService';
 import { TelegramTopicManager } from '../services/telegramTopicManager';
 import { ConversationService, ConversationSummary } from '../services/conversationService';
 import { AgyStreamService } from '../services/agyStreamService';
+import { ModelService } from '../services/modelService';
 import { logger } from '../utils/logger';
 import { BotServices } from './types';
 import { registerBotCommands } from './commands';
@@ -20,6 +21,7 @@ export function createBot(config: AppConfig) {
     const topicManager = new TelegramTopicManager(bot.api);
     const convService = new ConversationService();
     const agyService = new AgyStreamService(config.idleTimeoutSeconds);
+    const modelService = new ModelService();
 
     // In-memory cache for recent conversations to support callback buttons
     const convCache = new Map<string, ConversationSummary>();
@@ -82,6 +84,7 @@ export function createBot(config: AppConfig) {
         topicManager,
         convService,
         agyService,
+        modelService,
         convCache,
         getChannelKey,
         resolveWorkspace,

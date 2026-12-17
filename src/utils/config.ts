@@ -2,6 +2,7 @@ import path from 'path';
 import fs from 'fs';
 import os from 'os';
 import dotenv from 'dotenv';
+import { DEFAULT_MODEL_ID } from '../services/modelService';
 
 // Potential config locations
 const packageEnv = path.resolve(__dirname, '..', '..', '.env');
@@ -68,7 +69,7 @@ export function loadConfig(): AppConfig {
         workspaceBaseDir,
         useTopics: process.env.USE_TOPICS !== 'false',
         autoApprove: process.env.AUTO_APPROVE !== 'false',
-        defaultModel: process.env.DEFAULT_MODEL || 'gemini-3.8-flash-medium',
+        defaultModel: process.env.DEFAULT_MODEL || DEFAULT_MODEL_ID,
         dbPath,
         idleTimeoutSeconds,
         systemPrompt: process.env.MOBILE_AGY_SYSTEM_PROMPT || undefined,

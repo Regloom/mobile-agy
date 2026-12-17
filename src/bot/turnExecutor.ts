@@ -198,7 +198,7 @@ export async function executeTurnWithStatus(
         const errStr = err?.message || String(err);
         let displayErr = `❌ <b>Error:</b> ${escapeHtml(errStr)}`;
         if (errStr.includes('429') || errStr.toLowerCase().includes('quota') || errStr.toLowerCase().includes('rate limit')) {
-            displayErr += '\n\n💡 <i>You may have hit your model quota limit. Use /model to switch to another model (e.g. Gemini 3.8 Flash Medium).</i>';
+            displayErr += '\n\n💡 <i>You may have hit your model quota limit. Use /model to switch to another model (e.g. Gemini 4 Hydrogen Medium).</i>';
         }
         try {
             await bot.api.editMessageText(

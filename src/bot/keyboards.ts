@@ -2,7 +2,7 @@ import { InlineKeyboard } from 'grammy';
 import { ConversationSummary, SearchResult } from '../services/conversationService';
 import { RunningTask } from '../services/taskManager';
 import { escapeHtml } from '../utils/telegramFormatter';
-import { AVAILABLE_MODELS } from './types';
+import { AVAILABLE_MODELS, ModelOption } from './types';
 
 export function buildChatsUI(
     convCache: Map<string, ConversationSummary>,
@@ -66,13 +66,17 @@ export function buildProjectsUI(workspaces: string[]): InlineKeyboard {
     return keyboard;
 }
 
-export function buildModelKeyboard(currentModel: string): InlineKeyboard {
+export function buildModelKeyboard(
+    currentModel: string,
+    models: ModelOption[] = AVAILABLE_MODELS
+): InlineKeyboard {
     const keyboard = new InlineKeyboard();
-    for (const m of AVAILABLE_MODELS) {
+    for (const m of models) {
         const isSelected = m.id === currentModel;
         const prefix = isSelected ? '✓ ' : '';
         keyboard.text(`${prefix}${m.label}`, `set_model:${m.id}`).row();
     }
+    keyboard.text('🔄 Refresh Models', 'refresh_models');
     return keyboard;
 }
 

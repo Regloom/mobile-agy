@@ -3,6 +3,7 @@ import { BotServices } from './types';
 import { buildModelKeyboard, buildStopKeyboard } from './keyboards';
 import { taskManager } from '../services/taskManager';
 import { escapeHtml, formatHumanDate } from '../utils/telegramFormatter';
+import { DEFAULT_MODEL_ID } from '../services/modelService';
 import { logger } from '../utils/logger';
 import { registerWorkspaceCommands } from './workspaceCommands';
 import { registerUsageCommands } from './usageCommands';
@@ -59,7 +60,7 @@ export function registerBotCommands(services: BotServices): void {
 • <code>/clear</code> (or <code>/reset</code>) - Reset conversation in this topic
 
 <b>Control & Execution:</b>
-• <code>/model [name]</code> - View or switch active model (Flash, Sonnet, Opus)
+• <code>/model [name]</code> - View or switch active model (Gemini 4, Orchestrator, Claude)
 • <code>/btw &lt;question&gt;</code> - Ask side question without breaking context
 • <code>/status</code> - View session, active workspaces, and background servers
 • <code>/queue</code> - View queued messages, force run now, or clear queue
@@ -98,11 +99,13 @@ export function registerBotCommands(services: BotServices): void {
             );
         }
 
-        const currentModel = db.getModel(channelKey) || config.defaultModel || 'gemini-3.8-flash-high';
-        const keyboard = buildModelKeyboard(currentModel);
+        const currentModel = db.getModel(channelKey) || config.defaultModel || DEFAULT_MODEL_ID;
+        const { models, source } = await services.modelService.getModels();
+        const keyboard = buildModelKeyboard(currentModel, models);
+        const sourceNote = source === 'fallback' ? ' <i>(fallback list)</i>' : '';
 
         await ctx.reply(
-            `🤖 <b>Model Selection</b>\n\n` +
+            `🤖 <b>Model Selection</b>${sourceNote}\n\n` +
             `Current model for this topic:\n<code>${escapeHtml(currentModel)}</code>\n\n` +
             `Choose a model below or type <code>/model &lt;name&gt;</code>:`,
             {
