@@ -12,8 +12,8 @@ describe('parseAgyModelsOutput', () => {
         const raw = [
             '\r⠋ Fetching available models...\r⠙ Fetching available models...\rgemini-4-neon-high             Gemini 4 Neon (High)',
             '\x1b[32mgemini-4-neon-medium\x1b[0m           Gemini 4 Neon (Medium)',
-            'gemini-pro-orchestrator-neon   Orchestrator (Neon)',
-            'claude-sonnet-5-5-high         Claude Sonnet 5.5 (High)',
+            'gemini-pro-orchestrator-neon\tOrchestrator (Neon)',
+            'claude-sonnet-5-5-high\tClaude Sonnet 5.5 (High)',
             '',
             'not-a-model-line',
         ].join('\n');

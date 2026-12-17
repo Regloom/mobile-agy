@@ -32,7 +32,7 @@ export const FALLBACK_MODELS: ModelOption[] = [
 ];
 
 const ANSI_REGEX = /\x1b\[[0-9;?]*[a-zA-Z]/g;
-const MODEL_LINE_REGEX = /^([a-z0-9][a-z0-9._-]*)\s{2,}(.+)$/i;
+const MODEL_LINE_REGEX = /^([a-z0-9][a-z0-9._-]*)(?:\t+|\s{2,})(.+)$/i;
 
 export function parseAgyModelsOutput(rawOutput: string): ModelOption[] {
     const models: ModelOption[] = [];
